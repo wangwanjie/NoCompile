@@ -10,7 +10,7 @@
 
 **下载：[Apple 芯片（arm64）](https://github.com/wangwanjie/NoCompile/releases/latest/download/NoCompile_arm64.dmg) · [Intel（x86_64）](https://github.com/wangwanjie/NoCompile/releases/latest/download/NoCompile_x86_64.dmg)**
 
-[主页](https://wangwanjie.github.io/NoCompile/) · [所有版本](https://github.com/wangwanjie/NoCompile/releases) · [接入指南](Docs/Integration.md) · [AI 接入](Docs/Agent.md) · [反馈问题](https://github.com/wangwanjie/NoCompile/issues)
+[主页](https://wangwanjie.github.io/NoCompile/) · [所有版本](https://github.com/wangwanjie/NoCompile/releases) · [接入指南](Docs/Integration.md) · [反馈问题](https://github.com/wangwanjie/NoCompile/issues)
 
 [English](README.en.md) · 简体中文
 
@@ -163,7 +163,7 @@
 claude mcp add nocompile -- /Applications/NoCompile.app/Contents/Helpers/nocompile mcp --project /path/to/YourApp.xcworkspace
 ```
 
-控制通道只经本机 Unix socket 通信，仅当前用户可访问，可在偏好设置中关闭。详见 [AI / Agent 接口](Docs/Agent.md)。
+控制通道只经本机 Unix socket 通信，仅当前用户可访问，可在偏好设置中关闭。
 
 ## 使用约束
 
@@ -199,7 +199,7 @@ Client/              客户端的 Xcode 工程：Carthage 用的 framework
 Sources/
   NoCompileClient/   App 进程内客户端（ObjC/C）
 Tests/               客户端单元测试（swift test，macOS 上运行）
-Docs/                接入指南、AI / Agent 接口
+Docs/                接入指南
 Scripts/             真机诊断脚本
 appcast*.xml         Sparkle 更新源
 release-notes/       各版本发布说明

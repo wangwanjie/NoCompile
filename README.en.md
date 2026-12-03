@@ -10,7 +10,7 @@ Edit code, save, and see the change in your running app right away, without wait
 
 **Download: [Apple silicon (arm64)](https://github.com/wangwanjie/NoCompile/releases/latest/download/NoCompile_arm64.dmg) · [Intel (x86_64)](https://github.com/wangwanjie/NoCompile/releases/latest/download/NoCompile_x86_64.dmg)**
 
-[Home](https://wangwanjie.github.io/NoCompile/) · [Releases](https://github.com/wangwanjie/NoCompile/releases) · [Integration guide](Docs/Integration.md) · [AI integration](Docs/Agent.md) · [Report an issue](https://github.com/wangwanjie/NoCompile/issues)
+[Home](https://wangwanjie.github.io/NoCompile/) · [Releases](https://github.com/wangwanjie/NoCompile/releases) · [Integration guide](Docs/Integration.md) · [Report an issue](https://github.com/wangwanjie/NoCompile/issues)
 
 English · [简体中文](README.md)
 
@@ -163,7 +163,7 @@ The command-line tool also provides control subcommands (`inject`, `status`, `lo
 claude mcp add nocompile -- /Applications/NoCompile.app/Contents/Helpers/nocompile mcp --project /path/to/YourApp.xcworkspace
 ```
 
-The control channel uses a local Unix socket accessible only to the current user and can be turned off in Settings. See [AI / Agent interface](Docs/Agent.md) (in Chinese).
+The control channel uses a local Unix socket accessible only to the current user and can be turned off in Settings.
 
 ## Limitations
 
