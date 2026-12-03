@@ -6,6 +6,27 @@
         <description>NoCompile release feed.</description>
         <language>en</language>
         <item>
+            <title>0.2.18</title>
+            <pubDate>Thu, 03 Dec 2026 18:09:17 +0800</pubDate>
+            <link>https://github.com/wangwanjie/NoCompile/releases/tag/v0.2.18</link>
+            <sparkle:version>19</sparkle:version>
+            <sparkle:shortVersionString>0.2.18</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/wangwanjie/NoCompile/releases/download/v0.2.18/NoCompile_v0.2.18_x86_64.dmg" length="4650900" type="application/octet-stream" sparkle:edSignature="2l3x+cbVuHPDE1v7tPkCnP+dZhrH+FZuP8bts/jedlNBuwNvRO0uLY9DRFfnOUjG3KPjMrOa65UJH13rzq32Dw==" />
+            <description>&lt;h2&gt;NoCompile 0.2.18&lt;/h2&gt;
+&lt;p&gt;这一版重点是大工程上的速度与真机连接的稳定性：设备端注入从数秒降到约 0.2 秒，头文件依赖索引重建从约 51 秒降到 14 秒，引擎内存减半，真机识别不到、连接反复断开的问题也一并修复。&lt;/p&gt;
+&lt;h3&gt;更快&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;&lt;strong&gt;设备端注入从数秒降到约 0.2 秒&lt;/strong&gt;：替换已有方法改为只清本类的方法缓存，大工程里一个文件不再要几秒；首次注入客户端耗时从约 600ms 降到约 130ms&lt;/li&gt;&lt;li&gt;&lt;strong&gt;头文件依赖索引重建从约 51 秒降到 14 秒，引擎重启后约 3 秒&lt;/strong&gt;：.d 依赖文件改为多核并行解析，解析结果压缩后缓存到磁盘，重启只重读有变化的&lt;/li&gt;&lt;li&gt;&lt;strong&gt;大工程首次保存不再卡十几秒&lt;/strong&gt;：App 连上后在后台预热一次单文件编译，提前生成模块缓存与预编译头&lt;/li&gt;&lt;li&gt;&lt;strong&gt;引擎内存减半&lt;/strong&gt;：2.5 万个文件的工程，堆内存从约 800MB 降到约 330MB&lt;/li&gt;&lt;li&gt;&lt;strong&gt;构建完成后提前准备好编译命令&lt;/strong&gt;：Xcode 构建结束后在后台预解析构建日志，保存时直接编译；命令没变时不重建头文件索引&lt;/li&gt;&lt;li&gt;&lt;strong&gt;构建清单解析结果缓存到磁盘&lt;/strong&gt;：清单没变时启动不再整份读入几百 MB 的清单&lt;/li&gt;&lt;li&gt;&lt;strong&gt;带桥接头的 Swift 模块复用桥接头预编译结果&lt;/strong&gt;：每次重编不再按文本重新解析整个桥接头&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;修复：真机连接&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;&lt;strong&gt;真机识别不到、连接反复断开&lt;/strong&gt;：发送超时改为按进度判断，主线程繁忙不再导致断开重连循环；新增双向心跳，拔线、锁屏、断网后约 45 秒内判定断开&lt;/li&gt;&lt;li&gt;&lt;strong&gt;同一台手机装了多个接入 NoCompile 的 App 时前台 App 连不上&lt;/strong&gt;：App 退到后台时让出端口 21891，回到前台再监听&lt;/li&gt;&lt;li&gt;&lt;strong&gt;App Extension 抢占真机端口&lt;/strong&gt;：Extension 默认不启动客户端（`NOCOMPILE_ENABLE_IN_EXTENSION=1` 可开启）&lt;/li&gt;&lt;li&gt;&lt;strong&gt;同一台真机同时经 USB 与 Wi-Fi 连入时被当成两台设备&lt;/strong&gt;：现在按一台设备处理，一条断开由另一条接替，改动不会重复推送&lt;/li&gt;&lt;li&gt;安全加固：经 Wi-Fi 连入的 App 必须能在当前工程的构建产物里找到（按主程序的 LC_UUID 核对），更早的构建会被搁置并提示重新编译运行；USB 连接不受影响&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;修复：热重载&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;&lt;strong&gt;重新加载分类后，此前注入过的类在注入代码里创建的实例仍走旧实现&lt;/strong&gt;：现在一并更新&lt;/li&gt;&lt;li&gt;&lt;strong&gt;真机上 `+load` 里 swizzle 过系统方法的分类，重新加载后可能无限递归&lt;/strong&gt;：真机取不到系统方法的函数名，现在另有依据识别交换关系&lt;/li&gt;&lt;li&gt;&lt;strong&gt;被 Aspects、RAC、KVO 等接管的方法&lt;/strong&gt;：不再覆盖它们的跳板，同步更新它们保存的旧实现&lt;/li&gt;&lt;li&gt;&lt;strong&gt;`#import` 的大小写与文件名不一致时，改头文件漏掉这些依赖方&lt;/strong&gt;：查依赖时忽略大小写&lt;/li&gt;&lt;li&gt;&lt;strong&gt;颜色集里写成 `"1"` 的分量被当成 1.0&lt;/strong&gt;：现在与 Xcode 一致按 8 位整数解析为 1/255，写成 `"1.000"` 才是 1.0&lt;/li&gt;&lt;li&gt;忽略 CocoaPods 每次构建都会重写的 `resources-to-copy-*.txt`，不再误报资源改动&lt;/li&gt;&lt;li&gt;以 arm64e 构建的 App 暂不支持注入，现在直接给出原因与处理办法&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;改进：控制台与报错&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;注入记录区分「成功 / 部分生效 / 未生效 / 失败」，部分生效时列出原因（如 static 变量、布局变化），详情页新增「警告」&lt;/li&gt;&lt;li&gt;报错路径缩短为相对工程目录，同一原因的多个失败合并为一条，失败记录附复现命令&lt;/li&gt;&lt;li&gt;中间产物（resp、hmap、VFS overlay、PCH）缺失时预检并明确提示；找不到所属模块的文件不再借用其他模块的命令&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;升级提示&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;客户端有较多改动（注入提速、真机端口与心跳、分类重载等），需要更新 SDK 并重新编译 App 才能带上：SPM / CocoaPods / Carthage 更新到 0.2.18；用拷贝 bundle 方式接入的，更新 NoCompile.app 后重新编译运行即可&lt;/li&gt;&lt;li&gt;两端通信协议没有变化，已编译的旧版 App 仍可与新版 Mac 端热重载；经 Wi-Fi 连入的 App 需要是当前工程 DerivedData 里的构建，别处打的包请改用 USB 或重新编译运行&lt;/li&gt;&lt;/ul&gt;</description>
+        </item>
+        <item>
             <title>0.2.16</title>
             <pubDate>Thu, 19 Nov 2026 01:11:14 +0800</pubDate>
             <link>https://github.com/wangwanjie/NoCompile/releases/tag/v0.2.16</link>
