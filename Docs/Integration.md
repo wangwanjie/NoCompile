@@ -291,7 +291,7 @@ nocompile --project /path/to/YourApp.xcworkspace
 1. 用数据线连接设备（USB 为主通道，走 usbmuxd）。
 2. 真机注入需要 iOS / tvOS 15+（Xcode 27 的最低部署目标）。
 3. dylib 要用与 App 一致的开发者身份签名。NoCompile 会从构建日志自动提取签名身份，所以需要先在 Xcode 成功跑过一次真机构建。
-4. 若要走 Wi-Fi，设置环境变量 `NOCOMPILE_HOST=<Mac 的 IP>` 后再运行 App。两端都开启了 TCP 保活：Mac 休眠、设备断网等情况下约 1 分钟内判定断开，App 随后自动重连，期间漏掉的改动会补推。
+4. 若要走 Wi-Fi，设置环境变量 `NOCOMPILE_HOST=<Mac 的 IP>` 后再运行 App，并在 Info.plist 中添加 `NSLocalNetworkUsageDescription`。两端都开启了 TCP 保活，Mac 端另有应用层心跳（USB 通道同样生效）：Mac 休眠、设备断网、拔线等情况下约 1 分钟内判定断开，App 随后自动重连，期间漏掉的改动会补推。经 Wi-Fi 连入的 App 必须是当前工程 DerivedData 里的构建（Mac 端按主程序的 LC_UUID 核对），更早的构建或别处打的包会被搁置并提示重新编译运行；USB 连接没有这个限制。同一台设备同时有 USB 与 Wi-Fi 两条连接时按一台设备处理，其中一条断开后由另一条接替。
 
 ## Mac Catalyst（实验性）
 
@@ -356,6 +356,7 @@ NoCompile 注入后会发出 `INJECTION_BUNDLE_NOTIFICATION`，与这些包兼�
 | `NOCOMPILE_HOST` | 真机走 Wi-Fi 时指定 Mac 的 IP |
 | `NOCOMPILE_DISABLE=1` | 本次运行禁用客户端 |
 | `NOCOMPILE_ENABLE_IN_TESTS=1` | 允许在单元测试环境下启用 |
+| `NOCOMPILE_ENABLE_IN_EXTENSION=1` | 允许在 App Extension（`.appex`）进程里启用，默认不启用 |
 
 ## 真机连不上
 
@@ -365,9 +366,17 @@ NoCompile 注入后会发出 `INJECTION_BUNDLE_NOTIFICATION`，与这些包兼�
 2. **客户端是否在设备上运行**：真机运行 App 后，Xcode 控制台应出现 `[NoCompile] 正在监听 127.0.0.1:21891`。没有这一行说明客户端没被加载：检查是否是 Debug 构建、方式 E 的 Run Script 是否在当前配置生效（配置名不含 `Debug` 时设置 `NOCOMPILE_COPY_CONFIGURATIONS`）。
 3. **运行诊断脚本**：设备用数据线连好、App 在前台运行时执行 `bash Scripts/diagnose_device.sh`（脚本见 [Scripts/diagnose_device.sh](../Scripts/diagnose_device.sh)），结果保存在桌面的 `NoCompile-device-diagnose.txt`。看第 3 节：
    - 62078 成功、21891 返回 3：USB 通道正常，设备上没有客户端在监听，回到第 1、2 步。
-   - 21891 返回 0 但仍未连接：在第 6 节日志里找「忽略」「搁置」，通常是 App 被判定为其他工程构建的。
+   - 21891 返回 0 但仍未连接：在第 8 节日志里找「忽略」「搁置」「兼容」，通常是 App 被判定为其他工程构建的，或 App 内客户端与 Mac 端版本不匹配（重新编译 App）。
    - 只有 Network 条目或 62078 也失败：设备没有通过 USB 连到 usbmuxd，换数据线 / 直连 Mac 的接口后重试。
    - 无法使用 usbmuxd：重启 Mac。
+4. **看 Mac 端「真机」日志区分三种状态**（`~/Library/Logs/NoCompile/Diagnostics.log`，诊断脚本第 8 节已摘出）：
+   - 「usbmuxd Connect 被拒，返回 3」：设备上没有进程监听 21891，见第 1、2 步。
+   - 「已连上，但 10 秒内没有收到 App 握手」：隧道通了，但监听端口的进程不握手。常见于 App 停在断点 / 启动卡住，或端口被 App Extension、另一个接入 NoCompile 的进程占了。Mac 端会断开并每轮重试，不会一直卡住。后两种见第 5、6 步。
+   - 「握手完成」：连接正常，之后的问题看「连接」「兼容性」「引擎」日志。
+5. **同一台设备上有多个接入 NoCompile 的 App**：同一时刻只有一个 App 能监听 21891。新版客户端在 App 退到后台时会让出端口，切到要调试的 App 即可；旧版客户端构建的 App 挂起后仍占着端口，表现为「已连上设备端口但未收到握手」，这时在多任务界面划掉它，或用新版重新构建。
+6. **App Extension 抢占端口**：主 App 与扩展（小组件、通知扩展等）链接了同一份客户端时，扩展可能先占住 21891，Xcode 控制台会出现「端口被占用，可能是 App Extension 或另一个进程也接入了 NoCompile」。客户端默认已不在 `.appex` 进程里启动；确实要在扩展里热重载时设置 `NOCOMPILE_ENABLE_IN_EXTENSION=1`，并且不要同时运行主 App。
+7. **时连时断**：Mac 端每 10 秒向 App 发一次心跳，真机（USB）与 Wi-Fi 连接 45 秒内收不到 App 的任何数据才判定失效并断开，App 随后自动重连、补推漏掉的改动；模拟器 / 本机 App 不按心跳断开（停在断点时不受影响）。传送大的 dylib 时只要写入还有进展就不会断开，连续 20 秒没有任何进展才断开。若日志里反复出现「心跳无应答」「连续 N 秒没有任何进展」，说明 App 主线程或网络长时间卡住。
+8. **Wi-Fi（`NOCOMPILE_HOST`）**：App 的 Info.plist 必须有 `NSLocalNetworkUsageDescription`，否则系统不会弹出「本地网络」授权，连接直接失败（缺失时 Xcode 控制台会提示）；首次连接失败时控制台会打出 errno 与原因。Mac 的防火墙开启隐身模式时局域网连接会被静默丢弃，诊断脚本第 6 节会检查。
 
 ## 常见问题
 
