@@ -6,6 +6,24 @@
         <description>NoCompile release feed.</description>
         <language>en</language>
         <item>
+            <title>0.2.20</title>
+            <pubDate>Thu, 03 Dec 2026 21:48:44 +0800</pubDate>
+            <link>https://github.com/wangwanjie/NoCompile/releases/tag/v0.2.20</link>
+            <sparkle:version>20</sparkle:version>
+            <sparkle:shortVersionString>0.2.20</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/wangwanjie/NoCompile/releases/download/v0.2.20/NoCompile_v0.2.20_x86_64.dmg" length="5411304" type="application/octet-stream" sparkle:edSignature="UxiGTTpSz84lY9zyZDmCkpcTbC+LioXvt8Tfzn28a0X/cwrS9RMGpOY3YSIeb/sBNxHDE1smdiuGmsMgoGVLCg==" />
+            <description>&lt;h2&gt;NoCompile 0.2.20&lt;/h2&gt;
+&lt;p&gt;这一版让 AI 编程助手也能驱动热重载：新增命令行控制子命令与 MCP 服务，Claude Code、Cursor 等改完代码即可触发注入并拿到编译错误与注入结果。同时支持以 arm64e 构建的 App。&lt;/p&gt;
+&lt;h3&gt;新增：AI / Agent 接入&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;&lt;strong&gt;MCP 服务&lt;/strong&gt;：`nocompile mcp --project &amp;lt;工程&amp;gt;`，提供注入、等待注入、检查改动、日志、注入历史、设备切换等工具。以 Claude Code 为例：`claude mcp add nocompile -- /Applications/NoCompile.app/Contents/Helpers/nocompile mcp --project /path/to/App.xcworkspace`&lt;/li&gt;&lt;li&gt;&lt;strong&gt;命令行控制子命令&lt;/strong&gt;：`nocompile status | inject | wait | check | inject-pending | logs | history | devices | select-device | engines`，可控制 NoCompile.app 或命令行里正在运行的引擎；`--json` 输出原始结果，退出码区分成功、失败与超时&lt;/li&gt;&lt;li&gt;`inject` 会识别「保存时已经触发了注入」的情形，只等待结果、不重复编译；失败时返回完整编译输出与首个错误位置&lt;/li&gt;&lt;li&gt;NoCompile.app 偏好设置新增「允许命令行与 AI 助手（MCP）控制」，默认开启，切换后立即生效&lt;/li&gt;&lt;li&gt;控制通道只经本机 Unix socket 通信，仅当前用户可访问：双向核对对端 uid，限制并发连接数，登记目录被他人预先占用或做成符号链接时拒绝启动&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;详见 &lt;a href="https://github.com/wangwanjie/NoCompile/blob/main/Docs/Agent.md"&gt;AI / Agent 接口&lt;/a&gt;。&lt;/p&gt;
+&lt;h3&gt;新增：支持 arm64e App&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;以 arm64e 构建（开启指针签名）的 App 现在可以注入：符号重绑、Swift vtable、ObjC 方法替换都按原签名方式重新签名&lt;/li&gt;&lt;li&gt;真机与 macOS 的客户端 bundle 加入 arm64e 架构；客户端握手上报编译架构，引擎据此选择编译命令与链接架构&lt;/li&gt;&lt;li&gt;同一个类反复注入时复用 vtable 槽位的签名方式，不再每次重新推断&lt;/li&gt;&lt;li&gt;修复 arm64e 下弱引用符号不存在（槽位为空）时重绑后调用崩溃&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;升级提示&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;客户端有改动（arm64e 支持），需要更新 SDK 并重新编译 App 才能带上：SPM / Carthage 更新到 0.2.20，CocoaPods 用 `pod 'NoCompile', :git =&amp;gt; 'https://github.com/wangwanjie/NoCompile.git', :tag =&amp;gt; 'v0.2.20'`；用拷贝 bundle 方式接入的，更新 NoCompile.app 后重新编译运行即可&lt;/li&gt;&lt;li&gt;两端通信协议兼容，已编译的旧版 App 仍可与新版 Mac 端热重载&lt;/li&gt;&lt;/ul&gt;</description>
+        </item>
+        <item>
             <title>0.2.18</title>
             <pubDate>Thu, 03 Dec 2026 18:09:17 +0800</pubDate>
             <link>https://github.com/wangwanjie/NoCompile/releases/tag/v0.2.18</link>
