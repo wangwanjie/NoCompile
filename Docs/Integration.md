@@ -28,51 +28,54 @@
 | [D. 运行时加载 bundle](#方式-d运行时加载-bundle零依赖仅模拟器--macos) | 一行加载代码 | ❌ 仅模拟器 / macOS | 只用模拟器，InjectionIII 用户 |
 | [E. 拷贝 bundle 进 App](#方式-e拷贝-bundle-进-app零依赖支持真机) | Run Script + 一行加载代码 | ✅ | 零依赖且要支持真机（**推荐**） |
 | [F. DYLD_INSERT_LIBRARIES](#方式-fdyld_insert_libraries零代码仅模拟器--macos) | 只改 scheme 环境变量 | ❌ 仅模拟器 / macOS | 完全不改工程与代码 |
-| [G. 手动链接](#方式-g手动链接) | 子工程 | ✅ | 想自己掌控构建 |
 
 > [!IMPORTANT]
-> D、F 从 Mac 上的 `/Applications/NoCompile.app` 加载客户端，这个路径在真机上不存在：真机上 bundle 加载静默失败，表现为模拟器正常、真机一直连不上。要在真机上热重载，请用 A / B / C / E / G。零依赖的工程用 E，它在模拟器和真机上写法相同。
+> D、F 从 Mac 上的 `/Applications/NoCompile.app` 加载客户端，这个路径在真机上不存在：真机上 bundle 加载静默失败，表现为模拟器正常、真机一直连不上。要在真机上热重载，请用 A / B / C / E。零依赖的工程用 E，它在模拟器和真机上写法相同。
 
 A/B/C/G 在镜像加载时自动启动；D/E 在 `load()` 时启动；F 在进程启动时启动，都不需要再调用 `NoCompile.start()`。同一进程里误接了多份客户端时，只有第一份生效，控制台会打印 `检测到重复加载的客户端`；此时 ObjC 运行时也会报 `Class NCxxx is implemented in both` 警告，去掉多余的那份即可。
 
 ### 方式 A：Swift Package Manager
 
-1. File → Add Package Dependencies，填入 `https://github.com/wangwanjie/NoCompile`。
-2. 把 `NoCompile` 库加到 App target。
-3. Debug 的 Other Linker Flags 里加 `-ObjC`（或任意引用一次客户端），确保客户端的类被完整链接。
-4. 客户端代码整体包在 `#if DEBUG` 里，Release 构建为空壳；仍建议在依赖层面隔离。
+客户端以预编译的 `NoCompile.xcframework`（iOS / iOS 模拟器 / Mac Catalyst / macOS / tvOS，含 arm64e）分发，SPM 通过 `binaryTarget` 下载。
 
-SPM 的模块名为 `NoCompileClient`，需要调用 API 时 `import NoCompileClient`。
+1. File → Add Package Dependencies，填入 `https://github.com/wangwanjie/NoCompile`，版本规则选 Up to Next Major。
+2. 把 `NoCompile` 库加到 App target。
+3. 预编译产物不依赖 `DEBUG` 宏，链接后始终包含客户端代码。请在工程里把它限制在 Debug：App target 的 Build Settings 里给 **Release**（以及其他非调试配置）设置 Excluded Source File Names：
+
+   ```
+   EXCLUDED_SOURCE_FILE_NAMES = NoCompile.framework
+   ```
+
+   这样 Release 构建既不链接也不嵌入 NoCompile。
+4. 按第一步给 Debug 加 `-Xlinker -interposable`。
+
+模块名为 `NoCompile`，需要调用 API 时 `import NoCompile`。动态 framework 加载即自动启动，不需要 `-ObjC`。
 
 ### 方式 B：CocoaPods
 
-```ruby
-pod 'NoCompile', :configurations => ['Debug']
-```
-
-尚未发布到 Trunk 时可直接指向仓库：
+CocoaPods Trunk 已只读，请直接指向仓库的 tag：
 
 ```ruby
-pod 'NoCompile', :git => 'https://github.com/wangwanjie/NoCompile.git', :branch => 'main', :configurations => ['Debug']
+pod 'NoCompile', :git => 'https://github.com/wangwanjie/NoCompile.git', :tag => 'v0.2.20', :configurations => ['Debug']
 ```
 
 - Pod 会自动给引入它的配置加上 `-Xlinker -interposable`，第一步可以省略。
-- 客户端由 `DEBUG` 宏控制，CocoaPods 会给 debug 类配置的 Pod target 定义 `DEBUG=1`。自定义配置名（如 `Dev`）需要在 Podfile 里声明为 debug 类型：`project 'App', 'Dev' => :debug`，并加入 `:configurations`。
-- 静态库与 `use_frameworks!` 都支持。模块名为 `NoCompile`。
-- Pod 的最低系统版本为 iOS / tvOS 15、macOS 12（Xcode 27 不再支持更低的部署目标）。
+- Pod 通过 `vendored_frameworks` 引入预编译的 xcframework，`:configurations => ['Debug']` 让 Release 完全不链接。
+- 静态库与 `use_frameworks!` 工程都能使用。模块名为 `NoCompile`。
+- 最低系统版本为 iOS / tvOS 15、macOS 12（Xcode 27 不再支持更低的部署目标）。
 
 ### 方式 C：Carthage
 
 ```
 # Cartfile
-github "wangwanjie/NoCompile"
+binary "https://raw.githubusercontent.com/wangwanjie/NoCompile/main/Carthage/NoCompile.json"
 ```
 
 ```bash
 carthage update NoCompile --use-xcframeworks
 ```
 
-Carthage 默认以 Release 配置构建，因此 NoCompile 的 Carthage 产物不依赖 `DEBUG` 宏、始终包含客户端代码，需要在工程里把它限制在 Debug：
+预编译产物始终包含客户端代码，需要在工程里把它限制在 Debug：
 
 1. 把 `Carthage/Build/NoCompile.xcframework` 拖到 App target 的 Frameworks, Libraries, and Embedded Content，选 **Embed & Sign**。
 2. Build Settings 里，给 **Release**（以及其他非调试配置）设置 Excluded Source File Names：
@@ -252,10 +255,6 @@ pod install                                                                   # 
 
 macOS App 开启 Hardened Runtime 时，系统会忽略 `DYLD_*` 环境变量，需要在 Debug 的 entitlements 里加 `com.apple.security.cs.allow-dyld-environment-variables` 与 `com.apple.security.cs.disable-library-validation`。
 
-### 方式 G：手动链接
-
-把 `Client/NoCompileClient.xcodeproj` 拖进工程作为子工程，链接对应平台的 `NoCompile` framework，Release 配置同样用 `EXCLUDED_SOURCE_FILE_NAMES` 排除（参考方式 C）。该工程的 framework 与 bundle 都定义了 `NOCOMPILE_FORCE_ENABLE=1`，不依赖 `DEBUG` 宏。
-
 ---
 
 SwiftUI Preview 和单元测试环境下客户端会自动跳过（需要在单测里启用时设置环境变量 `NOCOMPILE_ENABLE_IN_TESTS=1`）。
@@ -287,7 +286,7 @@ nocompile --project /path/to/YourApp.xcworkspace
 
 ## 真机
 
-0. 客户端必须打进 App 包里：用方式 A / B / C / E / G。方式 D、F 从 Mac 路径加载，真机上无效。
+0. 客户端必须打进 App 包里：用方式 A / B / C / E。方式 D、F 从 Mac 路径加载，真机上无效。
 1. 用数据线连接设备（USB 为主通道，走 usbmuxd）。
 2. 真机注入需要 iOS / tvOS 15+（Xcode 27 的最低部署目标）。
 3. dylib 要用与 App 一致的开发者身份签名。NoCompile 会从构建日志自动提取签名身份，所以需要先在 Xcode 成功跑过一次真机构建。
@@ -364,7 +363,7 @@ NoCompile 注入后会发出 `INJECTION_BUNDLE_NOTIFICATION`，与这些包兼�
 
 1. **接入方式**：最常见的原因是用了方式 D（`bundleWithPath:@"/Applications/NoCompile.app/..."`）或 F。它们只适用于模拟器，真机请改用方式 E 或 CocoaPods / SPM。Mac 端检测到 USB 真机上持续没有客户端时，控制台会给出提示。
 2. **客户端是否在设备上运行**：真机运行 App 后，Xcode 控制台应出现 `[NoCompile] 正在监听 127.0.0.1:21891`。没有这一行说明客户端没被加载：检查是否是 Debug 构建、方式 E 的 Run Script 是否在当前配置生效（配置名不含 `Debug` 时设置 `NOCOMPILE_COPY_CONFIGURATIONS`）。
-3. **运行诊断脚本**：设备用数据线连好、App 在前台运行时执行 `bash Scripts/diagnose_device.sh`（脚本见 [Scripts/diagnose_device.sh](../Scripts/diagnose_device.sh)），结果保存在桌面的 `NoCompile-device-diagnose.txt`。看第 3 节：
+3. **运行诊断脚本**：设备用数据线连好、App 在前台运行时执行 `bash /Applications/NoCompile.app/Contents/Resources/diagnose_device.sh`，结果保存在桌面的 `NoCompile-device-diagnose.txt`。看第 3 节：
    - 62078 成功、21891 返回 3：USB 通道正常，设备上没有客户端在监听，回到第 1、2 步。
    - 21891 返回 0 但仍未连接：在第 8 节日志里找「忽略」「搁置」「兼容」，通常是 App 被判定为其他工程构建的，或 App 内客户端与 Mac 端版本不匹配（重新编译 App）。
    - 只有 Network 条目或 62078 也失败：设备没有通过 USB 连到 usbmuxd，换数据线 / 直连 Mac 的接口后重试。
@@ -382,7 +381,7 @@ NoCompile 注入后会发出 `INJECTION_BUNDLE_NOTIFICATION`，与这些包兼�
 
 **提示"未替换任何实现"**：多半是没加 `-Xlinker -interposable`，或加到了 Release 而非 Debug。
 
-**App 启动后 Mac 端一直没有"已连接"**：确认客户端确实被加载了。SPM / 静态库方式检查是否加了 `-ObjC`；bundle 方式检查 `load()` 的返回值和路径（真机不能用方式 D / F，见[真机连不上](#真机连不上)）；`DYLD_INSERT_LIBRARIES` 方式检查 macOS App 是否开启了 Hardened Runtime。
+**App 启动后 Mac 端一直没有"已连接"**：确认客户端确实被加载了。SPM / Carthage / Pods 方式检查 NoCompile.framework 是否已嵌入 App（Embed & Sign）且当前配置没有被 `EXCLUDED_SOURCE_FILE_NAMES` 排除；bundle 方式检查 `load()` 的返回值和路径（真机不能用方式 D / F，见[真机连不上](#真机连不上)）；`DYLD_INSERT_LIBRARIES` 方式检查 macOS App 是否开启了 Hardened Runtime。
 
 **注入失败：存在未解析符号（symbol not found in flat namespace '_OBJC_CLASS_$_Foo'）**：注入的 dylib 引用的 App 符号没有被 App 导出。最常见的是工程在 Debug 下也设置了 `EXPORTED_SYMBOLS_FILE`（例如只导出 `_main`）或 `GCC_SYMBOLS_PRIVATE_EXTERN = YES`（`-fvisibility=hidden`），App 里的类、函数、常量在符号表里都变成了 `non-external (was a private external)`。NoCompile 会从 DerivedData 中与 App 相同 UUID 的二进制里找到这些符号，按 App 运行时的地址生成一个小的「符号桥接」dylib，先于注入 dylib 加载，日志里会显示「桥接 N 个 App 未导出的符号」。这需要 App 内的客户端在握手时上报镜像的 slide，App 里还是旧客户端时会提示重新编译运行 App；用方式 E 接入的，升级 NoCompile 后要重新构建一次，让 Run Script 把新 bundle 拷进 App（握手日志里的「客户端 x.y.z」应与 Mac 端一致）。Swift 的 `private` / `fileprivate` 符号不在桥接范围内，引用了其他文件私有符号的改动仍需重新运行 App。
 

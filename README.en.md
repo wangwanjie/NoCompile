@@ -60,7 +60,7 @@ It builds on the core ideas of [InjectionIII](https://github.com/johnno1962/Inje
 ```
 
 - **Mac side**: NoCompile.app (a menu bar app with a built-in command-line tool). Download it from [Releases](https://github.com/wangwanjie/NoCompile/releases).
-- **Client** (`NoCompileClient`, the source in this repository): linked into the app as a Debug-only library (SPM / CocoaPods / Carthage), or loaded at runtime as a bundle. It connects to the Mac side automatically and applies received dylibs in-process.
+- **Client** (prebuilt `NoCompile.xcframework`): linked into the app as a Debug-only framework (SPM / CocoaPods / Carthage), or loaded at runtime as a bundle. It connects to the Mac side automatically and applies received dylibs in-process.
 
 ## Quick start
 
@@ -93,9 +93,9 @@ This makes calls inside the app go through the GOT, so they can be redirected to
 
 | Method | How | Device |
 |---|---|---|
-| Swift Package Manager | Add `https://github.com/wangwanjie/NoCompile`, add the `NoCompile` library to the app target | ✅ |
-| CocoaPods | `pod 'NoCompile', :configurations => ['Debug']` | ✅ |
-| Carthage | `github "wangwanjie/NoCompile"`, exclude it in Release with `EXCLUDED_SOURCE_FILE_NAMES` | ✅ |
+| Swift Package Manager | Add `https://github.com/wangwanjie/NoCompile`, add the `NoCompile` library to the app target, exclude it in Release with `EXCLUDED_SOURCE_FILE_NAMES` | ✅ |
+| CocoaPods | `pod 'NoCompile', :git => 'https://github.com/wangwanjie/NoCompile.git', :tag => 'v0.2.20', :configurations => ['Debug']` | ✅ |
+| Carthage | `binary "https://raw.githubusercontent.com/wangwanjie/NoCompile/main/Carthage/NoCompile.json"`, exclude it in Release with `EXCLUDED_SOURCE_FILE_NAMES` | ✅ |
 | Copy the bundle (zero dependencies, **recommended**) | A Run Script calls `nocompile_copy_bundle.sh`, then load `NoCompile.bundle` from the app | ✅ |
 | Load the bundle from NoCompile.app | `Bundle(path: "/Applications/NoCompile.app/Contents/Resources/iOSNoCompile.bundle")?.load()` | ❌ Simulator / macOS only |
 | `DYLD_INSERT_LIBRARIES` (no code) | Point to the executable inside the bundle in the scheme's environment variables | ❌ Simulator / macOS only |
@@ -190,23 +190,19 @@ SwiftUI views refresh through notifications. After each injection NoCompile post
 
 ## Repository contents
 
-This repository holds NoCompile's client SDK and release files; the Mac app is distributed as an installer on [Releases](https://github.com/wangwanjie/NoCompile/releases).
+This repository holds only the manifests and docs for released artifacts, no source code. The Mac app and the prebuilt client `NoCompile.xcframework.zip` are published as assets on [Releases](https://github.com/wangwanjie/NoCompile/releases).
 
 ```
-Package.swift        Swift Package (NoCompile client library only, no third-party dependencies)
-NoCompile.podspec    CocoaPods spec
-Client/              Xcode project for the client: framework for Carthage
-Sources/
-  NoCompileClient/   In-app client (ObjC/C)
-Tests/               Client unit tests (swift test, runs on macOS)
-Docs/                Integration guide, AI / agent interface
-Scripts/             Device diagnostics script
+Package.swift        Swift Package manifest (binaryTarget pointing at the xcframework on Releases)
+NoCompile.podspec    CocoaPods spec (vendored_frameworks)
+Carthage/            Carthage binary project manifest
+Docs/                Integration guide
 appcast*.xml         Sparkle update feeds
 release-notes/       Release notes per version
 index.html, assets/  Home page
 ```
 
-Each version tag (`vX.Y.Z`) points to the commit containing that version's client SDK; SPM, CocoaPods and Carthage fetch by tag.
+The manifests in each version tag (`vX.Y.Z`) point at that version's `NoCompile.xcframework.zip` on Releases; SPM, CocoaPods and Carthage fetch by tag.
 
 ## Star history
 

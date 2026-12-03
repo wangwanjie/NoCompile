@@ -60,7 +60,7 @@
 ```
 
 - **Mac 端**：NoCompile.app（菜单栏 App，内置命令行工具），从 [Releases](https://github.com/wangwanjie/NoCompile/releases) 下载安装。
-- **客户端**（`NoCompileClient`，即本仓库的源码）：以 Debug-only 的库形式链入 App（SPM / CocoaPods / Carthage），或以 bundle 形式在运行时加载，自动连接 Mac 端，收到 dylib 后在进程内完成替换。
+- **客户端**（预编译的 `NoCompile.xcframework`）：以 Debug-only 的 framework 形式链入 App（SPM / CocoaPods / Carthage），或以 bundle 形式在运行时加载，自动连接 Mac 端，收到 dylib 后在进程内完成替换。
 
 ## 快速开始
 
@@ -93,9 +93,9 @@
 
 | 方式 | 写法 | 真机 |
 |---|---|---|
-| Swift Package Manager | 添加包 `https://github.com/wangwanjie/NoCompile`，把 `NoCompile` 库加到 App target | ✅ |
-| CocoaPods | `pod 'NoCompile', :configurations => ['Debug']` | ✅ |
-| Carthage | `github "wangwanjie/NoCompile"`，Release 配置用 `EXCLUDED_SOURCE_FILE_NAMES` 排除 | ✅ |
+| Swift Package Manager | 添加包 `https://github.com/wangwanjie/NoCompile`，把 `NoCompile` 库加到 App target，Release 配置用 `EXCLUDED_SOURCE_FILE_NAMES` 排除 | ✅ |
+| CocoaPods | `pod 'NoCompile', :git => 'https://github.com/wangwanjie/NoCompile.git', :tag => 'v0.2.20', :configurations => ['Debug']` | ✅ |
+| Carthage | `binary "https://raw.githubusercontent.com/wangwanjie/NoCompile/main/Carthage/NoCompile.json"`，Release 配置用 `EXCLUDED_SOURCE_FILE_NAMES` 排除 | ✅ |
 | 拷贝 bundle（零依赖，**推荐**） | Run Script 调用 `nocompile_copy_bundle.sh`，再加载 App 内的 `NoCompile.bundle` | ✅ |
 | 从 NoCompile.app 加载 bundle | `Bundle(path: "/Applications/NoCompile.app/Contents/Resources/iOSNoCompile.bundle")?.load()` | ❌ 仅模拟器 / macOS |
 | `DYLD_INSERT_LIBRARIES`（零代码） | 在 scheme 环境变量里指向 bundle 内的可执行文件 | ❌ 仅模拟器 / macOS |
@@ -190,23 +190,19 @@ SwiftUI 视图的刷新依赖通知。每次注入后，NoCompile 会发出 `NoC
 
 ## 仓库内容
 
-本仓库存放 NoCompile 的客户端 SDK 与发布文件，Mac 端 App 以安装包形式发布在 [Releases](https://github.com/wangwanjie/NoCompile/releases)。
+本仓库只存放发布产物的清单与文档，不含源码。Mac 端 App 与预编译的客户端 `NoCompile.xcframework.zip` 以资源形式发布在 [Releases](https://github.com/wangwanjie/NoCompile/releases)。
 
 ```
-Package.swift        Swift Package（只含 NoCompile 客户端库，零第三方依赖）
-NoCompile.podspec    CocoaPods 描述文件
-Client/              客户端的 Xcode 工程：Carthage 用的 framework
-Sources/
-  NoCompileClient/   App 进程内客户端（ObjC/C）
-Tests/               客户端单元测试（swift test，macOS 上运行）
+Package.swift        Swift Package 清单（binaryTarget，指向 Release 里的 xcframework）
+NoCompile.podspec    CocoaPods 描述文件（vendored_frameworks）
+Carthage/            Carthage binary 项目清单
 Docs/                接入指南
-Scripts/             真机诊断脚本
 appcast*.xml         Sparkle 更新源
 release-notes/       各版本发布说明
 index.html, assets/  主页
 ```
 
-每个版本的 tag（`vX.Y.Z`）都指向包含该版本客户端 SDK 的提交，SPM、CocoaPods、Carthage 按 tag 拉取。
+每个版本的 tag（`vX.Y.Z`）里的清单都指向该版本 Release 的 `NoCompile.xcframework.zip`，SPM、CocoaPods、Carthage 按 tag 拉取。
 
 ## Star 趋势
 

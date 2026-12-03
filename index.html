@@ -238,18 +238,18 @@
           <div class="code"><pre><code id="c-spm-pkg"><span class="f">.package</span>(url: <span class="s">"https://github.com/wangwanjie/NoCompile"</span>, from: <span class="s">"<span data-ver-plain>0.2.13</span>"</span>),
 <span class="cm" data-i18n="spmCm">// target 的 dependencies</span>
 <span class="f">.product</span>(name: <span class="s">"NoCompile"</span>, package: <span class="s">"NoCompile"</span>)</code></pre><button type="button" class="copy" data-copy="c-spm-pkg" data-i18n="copy">复制</button></div>
-          <p class="note" data-i18n="spm3">Debug 的 Other Linker Flags 再加 <code>-ObjC</code>，确保客户端的类被完整链接。模块名为 <code>NoCompileClient</code>。</p>
+          <p class="note" data-i18n="spm3">客户端是预编译的 xcframework，Release 等非调试配置需设置 <code>EXCLUDED_SOURCE_FILE_NAMES = NoCompile.framework</code> 排除。模块名为 <code>NoCompile</code>。</p>
         </div>
 
         <div class="panel" role="tabpanel" id="p-pod" aria-labelledby="t-pod" hidden>
           <p data-i18n="pod1">在 Podfile 里只给 Debug 配置引入，然后 <code>pod install</code>：</p>
-          <div class="code"><pre><code id="c-pod"><span class="f">pod</span> <span class="s">'NoCompile'</span>, <span class="p">:configurations</span> =&gt; [<span class="s">'Debug'</span>]</code></pre><button type="button" class="copy" data-copy="c-pod" data-i18n="copy">复制</button></div>
+          <div class="code"><pre><code id="c-pod"><span class="f">pod</span> <span class="s">'NoCompile'</span>, <span class="p">:git</span> =&gt; <span class="s">'https://github.com/wangwanjie/NoCompile.git'</span>, <span class="p">:tag</span> =&gt; <span class="s">'v<span data-ver-plain>0.2.20</span>'</span>, <span class="p">:configurations</span> =&gt; [<span class="s">'Debug'</span>]</code></pre><button type="button" class="copy" data-copy="c-pod" data-i18n="copy">复制</button></div>
           <p class="note" data-i18n="pod2">Pod 会自动给 Debug 合并 <code>-Xlinker -interposable</code>，Release 不受影响。其他调试配置名（如 Dev）用 <code>project 'App', 'Dev' =&gt; :debug</code> 声明。</p>
         </div>
 
         <div class="panel" role="tabpanel" id="p-carthage" aria-labelledby="t-carthage" hidden>
           <p data-i18n="cart1">Cartfile 加一行，然后构建 xcframework：</p>
-          <div class="code"><pre><code id="c-cart"><span class="f">github</span> <span class="s">"wangwanjie/NoCompile"</span></code></pre><button type="button" class="copy" data-copy="c-cart" data-i18n="copy">复制</button></div>
+          <div class="code"><pre><code id="c-cart"><span class="f">binary</span> <span class="s">"https://raw.githubusercontent.com/wangwanjie/NoCompile/main/Carthage/NoCompile.json"</span></code></pre><button type="button" class="copy" data-copy="c-cart" data-i18n="copy">复制</button></div>
           <div class="code"><pre><code id="c-cart-up">carthage update NoCompile --use-xcframeworks</code></pre><button type="button" class="copy" data-copy="c-cart-up" data-i18n="copy">复制</button></div>
           <p data-i18n="cart2">把 <code>Carthage/Build/NoCompile.xcframework</code> 以 Embed &amp; Sign 加到 App target，再给 <b>Release</b> 等非调试配置设置排除：</p>
           <div class="code"><pre><code id="c-cart-ex">EXCLUDED_SOURCE_FILE_NAMES = NoCompile.xcframework NoCompile.framework</code></pre><button type="button" class="copy" data-copy="c-cart-ex" data-i18n="copy">复制</button></div>
