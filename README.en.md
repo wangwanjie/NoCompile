@@ -10,7 +10,7 @@ Edit code, save, and see the change in your running app right away, without wait
 
 **Download: [Apple silicon (arm64)](https://github.com/wangwanjie/NoCompile/releases/latest/download/NoCompile_arm64.dmg) · [Intel (x86_64)](https://github.com/wangwanjie/NoCompile/releases/latest/download/NoCompile_x86_64.dmg)**
 
-[Home](https://wangwanjie.github.io/NoCompile/) · [Releases](https://github.com/wangwanjie/NoCompile/releases) · [Integration guide](Docs/Integration.md) · [Report an issue](https://github.com/wangwanjie/NoCompile/issues)
+[Home](https://wangwanjie.github.io/NoCompile/) · [Releases](https://github.com/wangwanjie/NoCompile/releases) · [Integration guide](Docs/Integration.md) · [AI integration](Docs/Agent.md) · [Report an issue](https://github.com/wangwanjie/NoCompile/issues)
 
 English · [简体中文](README.md)
 
@@ -155,6 +155,16 @@ You can check that the recompile pipeline works without integrating an app (buil
 
 The third argument can be `macosx` / `iphonesimulator` / `iphoneos`.
 
+### AI / agent integration
+
+The command-line tool also provides control subcommands (`inject`, `status`, `logs`, `history`, …) and an MCP server, so AI assistants such as Claude Code and Cursor can trigger injection after editing code and get back compiler errors, injection results and engine logs. For Claude Code:
+
+```bash
+claude mcp add nocompile -- /Applications/NoCompile.app/Contents/Helpers/nocompile mcp --project /path/to/YourApp.xcworkspace
+```
+
+The control channel uses a local Unix socket accessible only to the current user and can be turned off in Settings. See [AI / Agent interface](Docs/Agent.md) (in Chinese).
+
 ## Limitations
 
 Hot reload mainly replaces **function bodies**; changing only method bodies (without changing the number or order of methods / properties) takes effect immediately. The following changes alter a class's memory layout, so NoCompile **does not replace that class's implementation** to avoid crashes, and tells you in the log and an in-app overlay to rerun the app:
@@ -189,7 +199,7 @@ Client/              Xcode project for the client: framework for Carthage
 Sources/
   NoCompileClient/   In-app client (ObjC/C)
 Tests/               Client unit tests (swift test, runs on macOS)
-Docs/                Integration guide
+Docs/                Integration guide, AI / agent interface
 Scripts/             Device diagnostics script
 appcast*.xml         Sparkle update feeds
 release-notes/       Release notes per version

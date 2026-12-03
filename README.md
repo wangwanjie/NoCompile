@@ -10,7 +10,7 @@
 
 **下载：[Apple 芯片（arm64）](https://github.com/wangwanjie/NoCompile/releases/latest/download/NoCompile_arm64.dmg) · [Intel（x86_64）](https://github.com/wangwanjie/NoCompile/releases/latest/download/NoCompile_x86_64.dmg)**
 
-[主页](https://wangwanjie.github.io/NoCompile/) · [所有版本](https://github.com/wangwanjie/NoCompile/releases) · [接入指南](Docs/Integration.md) · [反馈问题](https://github.com/wangwanjie/NoCompile/issues)
+[主页](https://wangwanjie.github.io/NoCompile/) · [所有版本](https://github.com/wangwanjie/NoCompile/releases) · [接入指南](Docs/Integration.md) · [AI 接入](Docs/Agent.md) · [反馈问题](https://github.com/wangwanjie/NoCompile/issues)
 
 [English](README.en.md) · 简体中文
 
@@ -155,6 +155,16 @@
 
 第三个参数可以是 `macosx` / `iphonesimulator` / `iphoneos`。
 
+### AI / Agent 接入
+
+命令行工具还提供控制子命令（`inject`、`status`、`logs`、`history` 等）和 MCP 服务，让 Claude Code、Cursor 等 AI 助手改完代码后触发注入，并直接拿到编译错误、注入结果与引擎日志。以 Claude Code 为例：
+
+```bash
+claude mcp add nocompile -- /Applications/NoCompile.app/Contents/Helpers/nocompile mcp --project /path/to/YourApp.xcworkspace
+```
+
+控制通道只经本机 Unix socket 通信，仅当前用户可访问，可在偏好设置中关闭。详见 [AI / Agent 接口](Docs/Agent.md)。
+
 ## 使用约束
 
 热重载的主体是替换**函数体**，仅改方法体（不动方法/属性的数量与顺序）即时生效。以下改动会改变类的内存布局，NoCompile 为避免崩溃**不替换该类的实现**，并在日志与 App 浮层里提示重新运行 App：
@@ -189,7 +199,7 @@ Client/              客户端的 Xcode 工程：Carthage 用的 framework
 Sources/
   NoCompileClient/   App 进程内客户端（ObjC/C）
 Tests/               客户端单元测试（swift test，macOS 上运行）
-Docs/                接入指南
+Docs/                接入指南、AI / Agent 接口
 Scripts/             真机诊断脚本
 appcast*.xml         Sparkle 更新源
 release-notes/       各版本发布说明

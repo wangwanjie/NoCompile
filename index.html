@@ -190,6 +190,10 @@
           <h3 data-i18n="f9t">布局变化时主动保护</h3>
           <p data-i18n="f9d">增删存储属性、调换 Swift 方法顺序、SwiftUI 视图结构变化会改变内存布局。NoCompile 检测到后不替换该类，并在日志与 App 浮层提示重新运行；同文件里其他类和函数照常生效。SwiftUI 在 <code>body</code> 末尾加 <code>.enableInjection()</code> 即可热重载结构改动。</p>
         </article>
+        <article class="card reveal full">
+          <h3 data-i18n="f10t">AI 助手也能驱动热重载</h3>
+          <p data-i18n="f10d">内置命令行控制子命令与 MCP 服务（<code>nocompile mcp</code>），Claude Code、Cursor 等 AI 助手改完代码即可触发注入，直接拿到编译错误、注入结果与引擎日志。仅经本机 Unix socket 通信，可在偏好设置中关闭。</p>
+        </article>
       </div>
     </div>
   </section>
