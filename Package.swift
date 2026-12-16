@@ -17,8 +17,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "NoCompile",
-            url: "https://github.com/wangwanjie/NoCompile/releases/download/v0.2.20/NoCompile.xcframework.zip",
-            checksum: "3a7f374568bbfadb594edc45b0560d909698aeb7092c6630b4b29d28f8c9ae43"
+            url: "https://github.com/wangwanjie/NoCompile/releases/download/v0.2.21/NoCompile.xcframework.zip",
+            checksum: "f154ddabb73d5f66397ad9b8da8f649759258a8525a24d5dbcf618f44e7fb628"
         ),
     ]
 )
